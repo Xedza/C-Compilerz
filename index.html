@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nebula C++ Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="backdrop-orb orb-a"></div>
+    <div class="backdrop-orb orb-b"></div>
+
+    <div class="app-shell">
+      <header class="topbar panel">
+        <div class="brand-wrap">
+          <h1>Nebula C++ Studio</h1>
+          <p>Cloud compiler + local-style editing for Chromebook and beyond</p>
+        </div>
+
+        <div class="toolbar-group">
+          <label class="field compact">
+            <span>Compiler</span>
+            <select id="compilerSelect" title="Compiler engine"></select>
+          </label>
+
+          <label class="field compact">
+            <span>Preset</span>
+            <select id="presetSelect" title="Preset profile"></select>
+          </label>
+
+          <button id="applyPresetBtn" class="btn subtle" type="button">Apply Preset</button>
+          <button id="compileBtn" class="btn primary" type="button">Compile + Run</button>
+        </div>
+      </header>
+
+      <main class="workspace-grid">
+        <aside class="panel side-panel" aria-label="Explorer">
+          <section class="section-head">
+            <h2>Explorer</h2>
+            <div class="section-actions">
+              <button id="addFileBtn" class="btn ghost" type="button">+ File</button>
+              <button id="addFolderBtn" class="btn ghost" type="button">+ Folder</button>
+              <button id="renameFileBtn" class="btn ghost" type="button">Rename</button>
+              <button id="duplicateFileBtn" class="btn ghost" type="button">Duplicate</button>
+              <button id="deleteFileBtn" class="btn ghost" type="button">Delete</button>
+            </div>
+          </section>
+
+          <label class="field compact lower-space-sm">
+            <span>Search Files</span>
+            <input id="explorerSearchInput" type="text" placeholder="Filter explorer..." />
+          </label>
+
+          <div id="explorerTree" class="explorer-tree"></div>
+
+          <section class="section-head lower-space">
+            <h2>Game Starter Kits</h2>
+          </section>
+
+          <div class="io-actions-grid">
+            <button id="new2dGameBtn" class="btn subtle" type="button">New 2D Game</button>
+            <button id="new3dGameBtn" class="btn subtle" type="button">New 3D Game</button>
+            <button id="openGameEntryBtn" class="btn subtle" type="button">Open Game Entry</button>
+          </div>
+
+          <section class="section-head lower-space">
+            <h2>Asset Browser</h2>
+            <label class="btn ghost upload-btn" for="assetImport">Import Sprites</label>
+            <input id="assetImport" type="file" accept="image/*" multiple hidden />
+          </section>
+
+          <div class="tileset-grid">
+            <label class="field compact">
+              <span>Tile Width</span>
+              <input id="tileWidthInput" type="number" min="1" value="32" />
+            </label>
+
+            <label class="field compact">
+              <span>Tile Height</span>
+              <input id="tileHeightInput" type="number" min="1" value="32" />
+            </label>
+
+            <button id="buildTilesetBtn" class="btn subtle" type="button">Build Tileset JSON</button>
+            <button id="clearAssetsBtn" class="btn ghost" type="button">Clear Assets</button>
+          </div>
+
+          <div id="assetBrowser" class="asset-browser"></div>
+
+          <section class="section-head lower-space">
+            <h2>Physics Presets</h2>
+          </section>
+
+          <div class="io-actions-grid">
+            <button id="add2dPhysicsBtn" class="btn subtle" type="button">2D Physics Pack</button>
+            <button id="add3dControlsBtn" class="btn subtle" type="button">3D Control Pack</button>
+          </div>
+
+          <section class="section-head lower-space">
+            <h2>Project IO</h2>
+          </section>
+
+          <div class="io-actions-grid">
+            <label class="btn subtle upload-btn" for="folderImport">Import Folder</label>
+            <input id="folderImport" type="file" webkitdirectory directory multiple hidden />
+
+            <label class="btn subtle upload-btn" for="fileImport">Import Files</label>
+            <input id="fileImport" type="file" multiple hidden />
+
+            <button id="exportProjectBtn" class="btn subtle" type="button">Export Zip</button>
+            <button id="newProjectBtn" class="btn subtle" type="button">New Project</button>
+          </div>
+
+          <section class="section-head lower-space">
+            <h2>Extensions</h2>
+            <label class="btn ghost upload-btn" for="extensionImport">Import .json</label>
+            <input id="extensionImport" type="file" accept="application/json" hidden />
+          </section>
+
+          <div id="extensionList" class="extension-list"></div>
+        </aside>
+
+        <section class="panel editor-panel" aria-label="Editor">
+          <div class="tab-strip-wrap">
+            <div id="fileTabs" class="file-tabs"></div>
+          </div>
+
+          <div id="editor" class="editor-host"></div>
+
+          <div class="editor-bottom-grid">
+            <label class="field">
+              <span>STDIN</span>
+              <textarea
+                id="stdinInput"
+                rows="3"
+                placeholder="Input passed to your program"
+              ></textarea>
+            </label>
+
+            <label class="field">
+              <span>Raw Compiler Flags</span>
+              <input
+                id="rawFlagsInput"
+                type="text"
+                placeholder="Example: -O2 -Wall -Wextra"
+              />
+            </label>
+          </div>
+        </section>
+
+        <aside class="panel output-panel" aria-label="Output and Customization">
+          <section class="section-head tight">
+            <h2>Build Output</h2>
+            <div class="status-wrap">
+              <span id="compileStatus" class="status-chip idle">Idle</span>
+              <button id="clearOutputBtn" class="btn ghost" type="button">Clear</button>
+            </div>
+          </section>
+
+          <pre id="outputConsole" class="output-console"></pre>
+
+          <section class="section-head lower-space tight">
+            <h2>Game Lab</h2>
+            <div class="section-actions">
+              <button id="runGameBtn" class="btn subtle" type="button">Run Game</button>
+              <button id="stopGameBtn" class="btn ghost" type="button">Stop</button>
+            </div>
+          </section>
+          <iframe
+            id="gamePreview"
+            class="game-preview-frame"
+            title="Game Preview"
+            sandbox="allow-scripts allow-pointer-lock"
+          ></iframe>
+          <pre id="gameConsole" class="output-console game-console"></pre>
+
+          <section class="section-head lower-space tight">
+            <h2>2D Scene Editor</h2>
+            <div class="section-actions">
+              <button id="saveSceneBtn" class="btn subtle" type="button">Save Scene</button>
+              <button id="clearSceneBtn" class="btn ghost" type="button">Clear</button>
+            </div>
+          </section>
+
+          <canvas id="sceneEditorCanvas" class="scene-editor-canvas" width="900" height="390"></canvas>
+
+          <div class="scene-toolbar">
+            <label class="field compact">
+              <span>Grid</span>
+              <input id="sceneGridInput" type="range" min="8" max="64" value="32" />
+            </label>
+
+            <label class="inline-check" for="sceneSnapInput">
+              <input id="sceneSnapInput" type="checkbox" checked />
+              <span>Snap To Grid</span>
+            </label>
+          </div>
+
+          <section class="section-head lower-space tight">
+            <h2>Render Lab</h2>
+            <button id="toggleRenderBtn" class="btn ghost" type="button">Pause Render</button>
+          </section>
+          <canvas id="renderCanvas" width="820" height="350"></canvas>
+
+          <section class="section-head lower-space">
+            <h2>Visual FX</h2>
+          </section>
+
+          <div class="fx-grid">
+            <label class="field compact">
+              <span>Background A</span>
+              <input id="bgAInput" type="color" value="#101015" />
+            </label>
+
+            <label class="field compact">
+              <span>Background B</span>
+              <input id="bgBInput" type="color" value="#2a2f39" />
+            </label>
+
+            <label class="field compact">
+              <span>Glass Tint</span>
+              <input id="glassInput" type="color" value="#d9dce2" />
+            </label>
+
+            <label class="field compact">
+              <span>Glow Intensity</span>
+              <input id="glowInput" type="range" min="0" max="100" value="45" />
+            </label>
+          </div>
+
+          <label class="field lower-space">
+            <span>Custom CSS (add your own style rules)</span>
+            <textarea
+              id="customCssInput"
+              rows="5"
+              placeholder=".panel { border-radius: 28px; }"
+            ></textarea>
+          </label>
+
+          <div class="section-actions">
+            <button id="applyCssBtn" class="btn subtle" type="button">Apply Custom CSS</button>
+            <button id="resetCssBtn" class="btn subtle" type="button">Reset CSS</button>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <style id="custom-style-tag"></style>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.47.0/min/vs/loader.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
